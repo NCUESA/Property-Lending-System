@@ -6,7 +6,15 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+/*
+ * 分頁標題的後綴（{頁面} - {這個值}）。
+ *
+ * 刻意寫死，不走 VITE_APP_NAME：VITE_* 是「建置時」就印進 bundle 的，
+ * 而正式機的 image 不帶 .env（見 .dockerignore），於是同一份程式在本機和正式機
+ * 會顯示不同的名字 —— 正式機原本就是這樣退回成 "Laravel" 的。
+ * 校名不是逐環境設定，固定在這裡才不會再出現這種落差。
+ */
+const appName = '國立彰化師範大學';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

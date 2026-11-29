@@ -203,7 +203,8 @@ class ImportLegacyBorrows extends Command
             $studentId = strtoupper(trim((string) $p['stu_id']));
             $role = $this->legacyRole($p);
 
-            $user = User::query()->whereRaw('upper(student_id) = ?', [$studentId])->first()
+            // 學號一律大寫存放（見 User::studentId()），直接比對即可
+            $user = User::query()->where('student_id', $studentId)->first()
                 ?? new User(['student_id' => $studentId, 'name' => (string) $p['name']]);
 
             if (! $user->exists || $this->rank($role) > $this->rank($user->role)) {

@@ -47,6 +47,8 @@ COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
+# 注意：VITE_* 在這一步就會被寫死進 bundle，而 .env 不在 build context 裡
+# （見 .dockerignore）。所以前端不要依賴 VITE_* 放逐環境會變的值。
 RUN npm ci --no-audit --no-fund && npm run build
 
 # ---------------------------------------------------------------------------

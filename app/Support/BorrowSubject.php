@@ -15,11 +15,17 @@ use Illuminate\Database\Eloquent\Model;
  */
 final readonly class BorrowSubject
 {
+    public ?string $studentId;
+
+    /** 學號一律大寫：資料庫存的是大寫，逐字比對才認得出是同一個人。 */
     public function __construct(
-        public ?string $studentId,
+        ?string $studentId,
         public string $phone,
         public string $name,
-    ) {}
+    ) {
+        $studentId = strtoupper(trim((string) $studentId));
+        $this->studentId = $studentId !== '' ? $studentId : null;
+    }
 
     public static function for(?User $user, string $phone, string $name): self
     {
@@ -50,7 +56,8 @@ final readonly class BorrowSubject
         $query->where(function (Builder $q) use ($studentId, $phone) {
             $q->where('phone', $phone);
 
-            if ($studentId !== null && $studentId !== '') {
+            // 建構子已經把空字串正規化成 null
+            if ($studentId !== null) {
                 $q->orWhere('student_id', $studentId);
             }
         });

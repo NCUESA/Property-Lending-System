@@ -98,8 +98,8 @@ class SsoController extends Controller
     {
         $user = User::where('sso_id', $ssoId)->first()
             ?? ($email ? User::whereNull('sso_id')->where('email', $email)->first() : null)
-            // 舊系統匯入的學號是大寫，SSO 給的大小寫不一定
-            ?? ($studentId ? User::whereNull('sso_id')->whereRaw('upper(student_id) = ?', [strtoupper($studentId)])->first() : null);
+            // 學號一律大寫存放（見 User::studentId()），所以直接比對就能走唯一索引
+            ?? ($studentId ? User::whereNull('sso_id')->where('student_id', strtoupper(trim($studentId)))->first() : null);
 
         if ($user === null) {
             return User::create([

@@ -34,8 +34,8 @@ class PurgeDemoData extends Command
 
     /** student_id → email，兩個都符合才算示範帳號 */
     private const USERS = [
-        'admin' => 'admin@example.com',
-        'staff' => 'staff@example.com',
+        'ADMIN' => 'admin@example.com',
+        'STAFF' => 'staff@example.com',
         'S1234567' => 'member@example.com',
     ];
 

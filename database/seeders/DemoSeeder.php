@@ -20,8 +20,8 @@ class DemoSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::factory()->admin()->create(['student_id' => 'admin', 'name' => '測試管理員', 'email' => 'admin@example.com']);
-        User::factory()->staff()->create(['student_id' => 'staff', 'name' => '測試值班', 'email' => 'staff@example.com']);
+        $admin = User::factory()->admin()->create(['student_id' => 'ADMIN', 'name' => '測試管理員', 'email' => 'admin@example.com']);
+        User::factory()->staff()->create(['student_id' => 'STAFF', 'name' => '測試值班', 'email' => 'staff@example.com']);
         $member = User::factory()->create(['student_id' => 'S1234567', 'name' => '測試社團幹部', 'email' => 'member@example.com']);
 
         $av = PropertyCategory::create(['code' => '200', 'name' => '音響設備']);
