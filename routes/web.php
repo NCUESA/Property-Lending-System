@@ -1,106 +1,40 @@
 <?php
 
-use App\Http\Controllers\BorrowController;
-use App\Http\Controllers\BorrowRequest;
+use App\Http\Controllers\Auth\SsoController;
+use App\Http\Controllers\BorrowRequestController;
+use App\Http\Controllers\MyBorrowController;
+use App\Http\Controllers\PropertyStatusController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\HelloWorldController;
-use App\Http\Controllers\IPController;
-use App\Http\Controllers\PropertyController;
-use App\Http\Controllers\ResponsibleController;
 
-/*Route::get('/', function () {
-    return view('welcome');
-});*/
+// 首頁：值班人員以上進後台，其他人（含訪客）到借用申請
+Route::get('/', fn (Request $request) => $request->user() && Gate::allows('staff')
+    ? to_route('admin.borrows.index')
+    : to_route('borrow.create'))->name('home');
 
-/**
- * The View of all frontend pages
- * only for the control system and present page.
- * 
- * 
- */
-Route::middleware('ipAuth:0')->group(function () {
-    Route::get('/', function () {
-        return view('home', ['js_name' => 'index']);
-    });
+// ── 公開頁面（訪客可用）────────────────────────────────
+Route::get('borrow', [BorrowRequestController::class, 'create'])->name('borrow.create');
+Route::post('borrow', [BorrowRequestController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('borrow.store');
 
-    Route::get('/status', function () {
-        return view('status', ['js_name' => 'status']);
-    });
+Route::get('properties/status', [PropertyStatusController::class, 'index'])->name('properties.status');
+
+// ── 登入：統一使用 NCUESA SSO，不提供密碼登入 ───────────
+Route::middleware('guest')->group(function () {
+    Route::get('login', [SsoController::class, 'create'])->name('login');
+    Route::get('auth/sso/redirect', [SsoController::class, 'redirect'])->name('auth.sso.redirect');
+    Route::get('auth/sso/callback', [SsoController::class, 'callback'])->name('auth.sso.callback');
 });
 
-Route::name('status_table')->prefix('status_table')
-    ->group(function (){
-    Route::middleware('ipAuth:5')->group(function () {
-        Route::get('/', function () {
-            return view('status_table.full_status', ['js_name' => 'full_status']);
-        });
-        Route::get('/control', function () {
-            return view('status_table.control', ['js_name' => 'full_status_control']);
-        });
-
-    });
+// 借用人自己的紀錄（訪客申請沒有帳號可以歸屬，所以一定要登入）
+Route::middleware('auth')->group(function () {
+    Route::get('my/borrows', [MyBorrowController::class, 'index'])->name('my.borrows.index');
+    Route::post('my/borrows/{borrow}/cancel', [MyBorrowController::class, 'cancel'])->name('my.borrows.cancel');
 });
 
+Route::post('logout', [SsoController::class, 'destroy'])->middleware('auth')->name('logout');
 
-
-
-Route::middleware('ipAuth:10')->group(function () {
-    Route::get('/maintain', function () {
-        return view('maintain', ['js_name' => 'maintain']);
-    });
-
-    Route::get('/responsible', function () {
-        return view('responsible', ['js_name' => 'responsible']);
-    });
-});
-
-// JS Action, Seperate by the contorller name
-Route::name('property')
-    ->prefix('property')->group(function () {
-        Route::prefix('info')->group(function () {
-            Route::post('/get', [PropertyController::class, 'getPropertyData']);
-            Route::post('/getWithBorrowID', [PropertyController::class, 'getPropertyDataWithBorrowID']);
-            Route::post('/update', [PropertyController::class, 'updatePropertyData']);
-        });
-        Route::prefix('borrowable')->group(function(){
-            Route::post('/show', [PropertyController::class, 'getBorrowableData']);
-        });
-        Route::prefix('status')->group(function(){
-            Route::post('/show', [PropertyController::class, 'getPropertyStatusData']);
-        });
-        
-        
-        
-    });
-
-// ->prefix('borrow')
-Route::prefix('borrow')->group(function () {
-
-    Route::prefix('getData')->group(function () {
-        Route::get('/', [BorrowController::class, 'getLendingStatusData']);
-        Route::get('/{id}',[BorrowController::class, 'getLendingStatusDataSingle']);
-        Route::post('/condition', [BorrowController::class, 'getLendingStatusDataInCondition']);
-        Route::post('/single', [BorrowController::class, 'getLendingStatusSingleWithID']);
-    })->name('getData');
-
-    Route::prefix('item')->group(function () {
-        Route::post('/', [BorrowController::class, 'sendBorrowRequest']);
-        Route::post('/final', [BorrowController::class, 'sendFinalRequest']);
-    });
-})->name('borrow');
-
-Route::name('responsible')->group(function () {
-    Route::post('/show-user', [ResponsibleController::class, 'showUserFull']);
-    Route::post('/show-user-name', [ResponsibleController::class, 'showUserNameOnly']);
-    Route::post('/add-user', [ResponsibleController::class, 'addUser']);
-    Route::post('/delete-user', [ResponsibleController::class, 'deleteUser']);
-});
-
-Route::prefix('ip')->group(function () {
-    Route::middleware('ipAuth:10')->get('/', function () {
-        return view('ip', ['js_name' => 'ip']);
-    });
-    Route::post('/add', [IPController::class, 'addIP']);
-    Route::post('/show', [IPController::class, 'showIP']);
-    Route::post('/delete', [IPController::class, 'deleteIP']);
-});
+require __DIR__.'/admin.php';
+require __DIR__.'/settings.php';
