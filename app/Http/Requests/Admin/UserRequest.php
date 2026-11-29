@@ -15,6 +15,14 @@ class UserRequest extends FormRequest
         return true; // 路由已套用 can:admin
     }
 
+    /** 學號一律大寫存放，驗證前先轉過去，unique 才不會跟資料庫的大寫對不上。 */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('student_id')) {
+            $this->merge(['student_id' => strtoupper(trim((string) $this->input('student_id')))]);
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */

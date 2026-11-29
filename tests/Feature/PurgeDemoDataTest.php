@@ -56,7 +56,7 @@ test('用到示範器材或示範帳號的借用單一起刪除，其他借用�
         'property_id' => Property::where('ssid', 'J0081005')->value('id'),
     ]);
     $byDemoStaff = BorrowRequest::factory()->create([
-        'lent_by' => User::where('student_id', 'staff')->value('id'),
+        'lent_by' => User::where('student_id', 'STAFF')->value('id'),
     ]);
 
     purgeDemo();

@@ -7,6 +7,7 @@ use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -54,6 +55,24 @@ class User extends Authenticatable
             'role' => Role::class,
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * 學號一律存大寫。
+     *
+     * 舊系統匯入的是大寫，SSO 的 preferred_username 是小寫，兩邊要能對得起來；
+     * 違規紀錄與封鎖也是拿學號逐字比對的，大小寫不一致會變成兩個不同的人。
+     * 放在模型而不是 FormRequest，是因為寫入點不只表單（SSO 回呼、匯入指令、seeder）。
+     *
+     * @return Attribute<string|null, string|null>
+     */
+    protected function studentId(): Attribute
+    {
+        return Attribute::set(function (?string $value): ?string {
+            $value = strtoupper(trim((string) $value));
+
+            return $value !== '' ? $value : null;
+        });
     }
 
     public function isAdmin(): bool
