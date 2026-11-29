@@ -40,7 +40,7 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         <x-inertia::head>
-            <title>{{ config('app.name', '國立彰化師範大學') }}</title>
+            <title>{{ config('app.name', '國立彰化師範大學學生會') }}</title>
         </x-inertia::head>
     </head>
     <body class="font-sans antialiased">

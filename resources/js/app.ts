@@ -14,7 +14,7 @@ import { initializeFlashToast } from '@/lib/flashToast';
  * 會顯示不同的名字 —— 正式機原本就是這樣退回成 "Laravel" 的。
  * 校名不是逐環境設定，固定在這裡才不會再出現這種落差。
  */
-const appName = '國立彰化師範大學';
+const appName = '國立彰化師範大學學生會';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
