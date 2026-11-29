@@ -94,4 +94,14 @@ services:
 
 volumes:
     pgsql-data:
+        driver: local
+        driver_opts:
+            type: none
+            o: bind
+            device: ${DATA_DIR:-/srv/equipment_data}/pgsql
     storage:
+        driver: local
+        driver_opts:
+            type: none
+            o: bind
+            device: ${DATA_DIR:-/srv/equipment_data}/storage
